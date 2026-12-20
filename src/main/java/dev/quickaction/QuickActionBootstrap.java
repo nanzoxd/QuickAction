@@ -40,21 +40,15 @@ public class QuickActionBootstrap implements PluginBootstrap {
         YamlConfiguration cfg = YamlConfiguration.loadConfiguration(file);
         MenuBuilder mb = new MenuBuilder(cfg);
 
-        // Texture sub-menu (opened by callback, not registered in registry)
-        var tex = mb.textures();
-        MenuBuilder.texturesDialog = Dialog.create(f -> f.empty().base(tex.base()).type(tex.type()));
-
-        var rl = mb.rules();
-        MenuBuilder.rulesDialog = Dialog.create(f -> f.empty().base(rl.base()).type(rl.type()));
-
+        // Only store the definitions here. Dialog.create() needs the dialog registry,
+        // which does not exist yet during bootstrap; the objects are built in onEnable.
+        MenuBuilder.texturesParts = mb.textures();
+        MenuBuilder.rulesParts = mb.rules();
         var pg = cfg.getConfigurationSection("pages");
         if (pg != null) for (String id : pg.getKeys(false)) {
-            var pp = mb.page("pages." + id);
-            MenuBuilder.pages.put(id, Dialog.create(f -> f.empty().base(pp.base()).type(pp.type())));
+            MenuBuilder.pageParts.put(id, mb.page("pages." + id));
         }
-
-        var kd = mb.menuKey();
-        MenuBuilder.keyDialog = Dialog.create(f -> f.empty().base(kd.base()).type(kd.type()));
+        MenuBuilder.keyParts = mb.menuKey();
 
         // Main menu -> registered dialog
         var main = mb.main();

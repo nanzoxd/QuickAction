@@ -28,6 +28,7 @@ public class QuickActionPlugin extends JavaPlugin implements Listener {
     @Override
     public void onEnable() {
         instance = this;
+        MenuBuilder.buildDialogs();
         MenuBuilder.mainDialog = RegistryAccess.registryAccess().getRegistry(RegistryKey.DIALOG)
                 .get(QuickActionBootstrap.MAIN_KEY);
         seenFile = new File(getDataFolder(), "seen.yml");

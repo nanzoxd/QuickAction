@@ -36,6 +36,19 @@ public final class MenuBuilder {
     /** Extra info pages from config 'pages:' (id -> dialog). */
     public static final java.util.Map<String, Dialog> pages = new java.util.HashMap<>();
 
+    /** Definitions stored during bootstrap, turned into Dialogs in onEnable. */
+    static Parts texturesParts, rulesParts, keyParts;
+    static final java.util.Map<String, Parts> pageParts = new java.util.LinkedHashMap<>();
+
+    /** Must run after the dialog registry exists (onEnable or later). */
+    static void buildDialogs() {
+        if (texturesParts != null) texturesDialog = Dialog.create(f -> f.empty().base(texturesParts.base()).type(texturesParts.type()));
+        if (rulesParts != null) rulesDialog = Dialog.create(f -> f.empty().base(rulesParts.base()).type(rulesParts.type()));
+        if (keyParts != null) keyDialog = Dialog.create(f -> f.empty().base(keyParts.base()).type(keyParts.type()));
+        pages.clear();
+        pageParts.forEach((id, pt) -> pages.put(id, Dialog.create(f -> f.empty().base(pt.base()).type(pt.type()))));
+    }
+
     /** Click callbacks that never run out (default is 1 use / 12 hours). */
     static final net.kyori.adventure.text.event.ClickCallback.Options CB =
             net.kyori.adventure.text.event.ClickCallback.Options.builder()

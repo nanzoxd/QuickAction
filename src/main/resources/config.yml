@@ -7,6 +7,7 @@
 #   player:<name>                 -> a player's head
 #   item:<vanilla_item>           -> e.g. item:diamond_sword, item:book
 #   block:<vanilla_block>         -> e.g. block:grass_block
+#   gui:<sprite>                  -> GUI sprite, e.g. gui:icon/language, gui:icon/accessibility
 #   (empty)                       -> no icon
 #
 # BUTTON TYPES:
@@ -31,7 +32,7 @@ pause-button:
 # Show a page automatically when a player joins (no clicking needed).
 # page: season2 | main | rules | menukey | textures | any id under "pages:"
 join:
-  enabled: true
+  enabled: false
   page: season2
   mode: once             # once = each player sees it one time; always = every join
   version: 1             # raise this number to show it again to everyone (new update)
@@ -74,9 +75,9 @@ main-menu:
       color: button
     teams:
       label: "Teams"
-      icon: "item:white_banner"
+      icon: "item:name_tag"
       type: command
-      value: "teamtop"
+      value: "team top"
       color: button
     teamsettings:
       label: "Team Settings"
@@ -104,19 +105,19 @@ main-menu:
       color: button
     discord:
       label: "Discord"
-      icon: "head:eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYWJjIn19fQ=="
+      icon: "head:eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvZmI2NWVjNGU4NjE2MjA2ZjEwZjQxY2FmYmNmMjM5OTk4NzE3YTA3Mjg0ZTE4ZDYzNTRkYzUzOTU4OWMxOWMzNiJ9fX0="
       type: link
       value: "https://discord.gg/yourinvite"
       color: link
     website:
       label: "Website"
-      icon: "item:compass"
+      icon: "head:eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOWViNjU5NDBiOWJmOTkwMjJhNDZhYTNkMmQ5OTgxYzY5NWQ2YzQzYjA3Y2RiMDQ0MDVkY2EyMmY3MTgzNjRjNiJ9fX0="
       type: link
       value: "https://yourserver.com"
       color: link
     menukey:
       label: "Menu Key"
-      icon: "item:tripwire_hook"
+      icon: "block:tripwire_hook"
       type: menukey          # opens the key help page below
       color: back
     texturepack:
@@ -156,7 +157,7 @@ rules:
   topics:
     t1:
       title: "General Conduct"
-      icon: "item:white_wool"
+      icon: "block:white_wool"
       color: "#78ddfa"
       style: numbered
       lines:
@@ -197,7 +198,7 @@ rules:
         - "Replay Mod may be used to record evidence but never to gain an unfair advantage."
     t4:
       title: "World & Gameplay"
-      icon: "item:grass_block"
+      icon: "gui:icon/language"
       color: "#ffbebe"
       style: bullets
       lines:
@@ -207,7 +208,7 @@ rules:
         - "Staff-imposed gameplay restrictions must be followed."
     t5:
       title: "Player Protection"
-      icon: "item:shield"
+      icon: "gui:icon/accessibility"
       color: "#aeeafc"
       style: bullets
       lines:
@@ -220,7 +221,7 @@ rules:
         - "If a naked player steals your items, you may defend yourself and kill them."
     t6:
       title: "Teams & Alliances"
-      icon: "item:white_banner"
+      icon: "item:name_tag"
       color: "#ffd3d3"
       style: bullets
       lines:
@@ -242,7 +243,7 @@ rules:
         - "Cannot be used to bypass the team size limit."
     t8:
       title: "Targeting & Fairness"
-      icon: "item:target"
+      icon: "block:target_side"
       color: "#ffe2e2"
       style: bullets
       lines:
@@ -353,7 +354,7 @@ pages:
           - "+ All custom tools are craftable"
       t3:
         title: "Fixed From Last Season"
-        icon: "item:anvil"
+        icon: "block:anvil"
         color: "#93e3fb"
         style: diff
         lines:

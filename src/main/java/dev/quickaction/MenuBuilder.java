@@ -37,13 +37,34 @@ public final class MenuBuilder {
     public static final java.util.Map<String, Dialog> pages = new java.util.HashMap<>();
 
     /** Definitions stored during bootstrap, turned into Dialogs in onEnable. */
-    static Parts texturesParts, rulesParts, keyParts;
+    static Parts texturesParts, keyParts;
+    /** Builder kept from bootstrap; rules dialogs are built in onEnable (they use item bodies). */
+    static MenuBuilder current;
+    static final List<Parts> ruleSectionParts = new ArrayList<>();
+    /** One dialog per rules topic, same order as the config. */
+    public static final List<Dialog> ruleSections = new ArrayList<>();
     static final java.util.Map<String, Parts> pageParts = new java.util.LinkedHashMap<>();
+
+    /** Reads the sub-menu definitions from config (safe during bootstrap and on reload). */
+    static void loadParts(MenuBuilder mb, ConfigurationSection cfg) {
+        texturesParts = mb.textures();
+        current = mb;
+        pageParts.clear();
+        ConfigurationSection pg = cfg.getConfigurationSection("pages");
+        if (pg != null) for (String id : pg.getKeys(false)) pageParts.put(id, mb.page("pages." + id));
+        keyParts = mb.menuKey();
+    }
 
     /** Must run after the dialog registry exists (onEnable or later). */
     static void buildDialogs() {
         if (texturesParts != null) texturesDialog = Dialog.create(f -> f.empty().base(texturesParts.base()).type(texturesParts.type()));
-        if (rulesParts != null) rulesDialog = Dialog.create(f -> f.empty().base(rulesParts.base()).type(rulesParts.type()));
+        if (current != null) {
+            Parts idx = current.rules();   // also fills ruleSectionParts
+            rulesDialog = Dialog.create(f -> f.empty().base(idx.base()).type(idx.type()));
+            ruleSections.clear();
+            for (Parts sp : new ArrayList<>(ruleSectionParts))
+                ruleSections.add(Dialog.create(f -> f.empty().base(sp.base()).type(sp.type())));
+        }
         if (keyParts != null) keyDialog = Dialog.create(f -> f.empty().base(keyParts.base()).type(keyParts.type()));
         pages.clear();
         pageParts.forEach((id, pt) -> pages.put(id, Dialog.create(f -> f.empty().base(pt.base()).type(pt.type()))));
@@ -79,6 +100,8 @@ public final class MenuBuilder {
                         Key.key("minecraft:items"), Key.key("minecraft:item/" + val)));
                 case "block" -> Component.object(ObjectContents.sprite(
                         Key.key("minecraft:blocks"), Key.key("minecraft:block/" + val)));
+                case "gui" -> Component.object(ObjectContents.sprite(
+                        Key.key("minecraft:gui"), Key.key(val.contains(":") ? val : "minecraft:" + val)));
                 default -> Component.empty();
             };
         } catch (Exception e) {
@@ -199,8 +222,158 @@ public final class MenuBuilder {
         return MiniMessage.miniMessage().deserialize(mm);
     }
 
-    /** RULES MENU: one text box per topic, each topic its own colour. */
-    public Parts rules() { return page("rules"); }
+    private static final TextColor DIVIDER = TextColor.color(0x55607a);
+
+    private static Component divider() {
+        return Component.text("\u2500".repeat(34), DIVIDER);
+    }
+
+    private TextColor topicColor(ConfigurationSection t) {
+        TextColor c = TextColor.fromHexString(t.getString("color", "#78ddfa"));
+        return c != null ? c : TextColor.fromHexString("#78ddfa");
+    }
+
+    /** Big item icon for item:/block: icons (null for gui:/head: icons, which stay in the title line). */
+    private static org.bukkit.inventory.ItemStack iconItem(String spec) {
+        if (spec == null) return null;
+        int i = spec.indexOf(':');
+        if (i < 0) return null;
+        String kind = spec.substring(0, i).toLowerCase();
+        if (!kind.equals("item") && !kind.equals("block")) return null;
+        org.bukkit.Material m = org.bukkit.Material.matchMaterial(spec.substring(i + 1).trim());
+        return (m != null && m.isItem()) ? new org.bukkit.inventory.ItemStack(m) : null;
+    }
+
+    /** Topic lines: bullets / numbered / diff, "##" = coloured sub-heading. */
+    private Component topicLines(ConfigurationSection t, TextColor c, TextColor textColor) {
+        String style = t.getString("style", "bullets");
+        boolean numbered = style.equalsIgnoreCase("numbered");
+        boolean diff = style.equalsIgnoreCase("diff");
+        net.kyori.adventure.text.TextComponent.Builder box = Component.text();
+        int n = 0;
+        boolean first = true;
+        for (String line : t.getStringList("lines")) {
+            if (!first) box.appendNewline();
+            first = false;
+            if (line.startsWith("##")) {
+                n = 0;
+                box.append(Component.text(line.substring(2).trim(), c).decorate(TextDecoration.BOLD));
+            } else if (diff) {
+                boolean plus = !line.startsWith("-");
+                TextColor dc = plus ? color("plus", "#7dff9a") : color("minus", "#ff7b7b");
+                String txt = (line.startsWith("+") || line.startsWith("-")) ? line.substring(1).trim() : line;
+                box.append(Component.text((plus ? "+ " : "- ") + txt, dc));
+            } else {
+                String mark = numbered ? (++n) + ". " : "\u2022 ";
+                box.append(Component.text(mark, c)).append(Component.text(line, textColor));
+            }
+        }
+        return box.build();
+    }
+
+    private static void showRule(net.kyori.adventure.audience.Audience a, int i) {
+        if (i >= 0 && i < ruleSections.size()) a.showDialog(ruleSections.get(i));
+    }
+
+    /**
+     * RULES: an index of sections (one button per topic) plus one page per section
+     * with a big icon, "Section X of N", the rules, and Previous / Next / All Sections buttons.
+     * Fills ruleSectionParts. Must be called after the dialog registry exists.
+     */
+    public Parts rules() {
+        ConfigurationSection r = cfg.getConfigurationSection("rules");
+        int width = r.getInt("width", 320);
+        int btnW = r.getInt("button-width", 300);
+        TextColor textColor = color("text", "#e5e5e5");
+        TextColor subColor = color("subtitle", "#cccccc");
+        String heading = r.getString("title", "Rules");
+        List<ConfigurationSection> topics = new ArrayList<>();
+        ConfigurationSection ts = r.getConfigurationSection("topics");
+        if (ts != null) for (String id : ts.getKeys(false)) {
+            ConfigurationSection t = ts.getConfigurationSection(id);
+            if (t != null) topics.add(t);
+        }
+        int total = topics.size();
+        ruleSectionParts.clear();
+
+        ActionButton toMain = ActionButton.builder(Component.text("\u00AB Back", color("back", "#e5e5e5")))
+                .width(btnW)
+                .action(DialogAction.customClick((view, audience) -> {
+                    if (mainDialog != null) audience.showDialog(mainDialog);
+                }, CB)).build();
+        ActionButton toIndex = ActionButton.builder(Component.text("\u2190 All Sections", color("back", "#e5e5e5")))
+                .width(btnW)
+                .action(DialogAction.customClick((view, audience) -> {
+                    if (rulesDialog != null) audience.showDialog(rulesDialog);
+                }, CB)).build();
+
+        // ---- index ----
+        List<ActionButton> idxButtons = new ArrayList<>();
+        for (int i = 0; i < total; i++) {
+            ConfigurationSection t = topics.get(i);
+            final int at = i;
+            idxButtons.add(ActionButton.builder(label(t.getString("icon"),
+                            t.getString("title", "Section " + (i + 1)), topicColor(t)))
+                    .width(btnW)
+                    .action(DialogAction.customClick((view, audience) -> showRule(audience, at), CB))
+                    .build());
+        }
+        List<DialogBody> idxBody = new ArrayList<>();
+        String sub = r.getString("subtitle", "");
+        Component intro = Component.text()
+                .append(sub.isBlank() ? Component.empty() : Component.text(sub, subColor))
+                .append(sub.isBlank() ? Component.empty() : Component.newline())
+                .append(Component.text(total + (total == 1 ? " section" : " sections"), DIVIDER))
+                .build();
+        idxBody.add(DialogBody.plainMessage(intro, width));
+        idxBody.add(DialogBody.plainMessage(divider(), width));
+        DialogBase idxBase = DialogBase.builder(title(heading)).canCloseWithEscape(true).body(idxBody).build();
+        Parts index = new Parts(idxBase, idxButtons.isEmpty() ? DialogType.notice(toMain)
+                : DialogType.multiAction(idxButtons, toMain, 1));
+
+        // ---- one page per section ----
+        for (int i = 0; i < total; i++) {
+            ConfigurationSection t = topics.get(i);
+            TextColor c = topicColor(t);
+            String tTitle = t.getString("title", "Section " + (i + 1));
+            List<DialogBody> body = new ArrayList<>();
+            org.bukkit.inventory.ItemStack big = iconItem(t.getString("icon"));
+            if (big != null)
+                body.add(DialogBody.item(big).showDecorations(false).showTooltip(false).width(32).height(32).build());
+            Component head = Component.text()
+                    .append(Component.text(tTitle, c).decorate(TextDecoration.BOLD))
+                    .appendNewline()
+                    .append(Component.text("Section " + (i + 1) + " of " + total + " - " + heading, subColor))
+                    .build();
+            body.add(DialogBody.plainMessage(head, width));
+            body.add(DialogBody.plainMessage(divider(), width));
+            body.add(DialogBody.plainMessage(topicLines(t, c, textColor), width));
+
+            List<ActionButton> nav = new ArrayList<>();
+            boolean hasPrev = i > 0, hasNext = i < total - 1;
+            int navW = (hasPrev && hasNext) ? Math.max(100, btnW / 2 - 5) : btnW;
+            if (hasPrev) {
+                ConfigurationSection pt = topics.get(i - 1);
+                final int to = i - 1;
+                nav.add(ActionButton.builder(Component.text().append(Component.text("Prev: ", textColor))
+                                .append(label(pt.getString("icon"), pt.getString("title", "Previous"), topicColor(pt))).build())
+                        .width(navW)
+                        .action(DialogAction.customClick((view, audience) -> showRule(audience, to), CB)).build());
+            }
+            if (hasNext) {
+                ConfigurationSection nt = topics.get(i + 1);
+                final int to = i + 1;
+                nav.add(ActionButton.builder(Component.text().append(Component.text("Next: ", textColor))
+                                .append(label(nt.getString("icon"), nt.getString("title", "Next"), topicColor(nt))).build())
+                        .width(navW)
+                        .action(DialogAction.customClick((view, audience) -> showRule(audience, to), CB)).build());
+            }
+            DialogBase base = DialogBase.builder(title(heading)).canCloseWithEscape(true).body(body).build();
+            ruleSectionParts.add(new Parts(base, nav.isEmpty() ? DialogType.notice(toIndex)
+                    : DialogType.multiAction(nav, toIndex, (hasPrev && hasNext) ? 2 : 1)));
+        }
+        return index;
+    }
 
     /** Generic text page: config section at path (title, subtitle, width, topics). */
     public Parts page(String path) {

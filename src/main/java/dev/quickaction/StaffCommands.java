@@ -14,6 +14,7 @@ import org.bukkit.entity.Player;
 /**
  * /quickaction                      open the menu
  * /quickaction staff                open the staff list
+ * /quickaction reload               reload config (not the main menu; that needs a restart)
  * /quickaction staff add <group>             use an existing LuckPerms group as a staff rank (e.g. admin)
  * /quickaction staff remove <group>          stop showing that group
  * /quickaction staff add <player> <rank>     give a player that rank (LuckPerms group / permission)
@@ -37,6 +38,19 @@ final class StaffCommands {
                         p.showDialog(MenuBuilder.mainDialog);
                     return 1;
                 })
+                .then(Commands.literal("reload").requires(s -> s.getSender().hasPermission(MANAGE))
+                        .executes(ctx -> {
+                            CommandSender sender = ctx.getSource().getSender();
+                            try {
+                                pl.reloadAll();
+                                say(sender, "QuickAction reloaded (rules, pages, textures, menu key, join). "
+                                        + "Main menu buttons need a server restart.", "#7dff9a");
+                            } catch (Throwable t) {
+                                say(sender, "Reload failed, old menus kept: " + t.getMessage(), "#ff7b7b");
+                                pl.getLogger().warning("Reload failed: " + t);
+                            }
+                            return 1;
+                        }))
                 .then(Commands.literal("staff")
                         .executes(ctx -> {
                             if (ctx.getSource().getSender() instanceof Player p) StaffMenu.open(pl, p);

@@ -39,6 +39,16 @@ public class QuickActionPlugin extends JavaPlugin implements Listener {
         getLogger().info("QuickAction ready. Press your Quick Actions key in-game.");
     }
 
+    /** Re-reads config.yml. Rebuilds rules/pages/textures/menu-key dialogs and join settings.
+     *  The main menu is registered at startup and still needs a restart. */
+    void reloadAll() {
+        File f = new File(getDataFolder(), "config.yml");
+        YamlConfiguration cfg = YamlConfiguration.loadConfiguration(f);
+        MenuBuilder.loadParts(new MenuBuilder(cfg), cfg);
+        MenuBuilder.buildDialogs();
+        reloadConfig();
+    }
+
     private Dialog resolve(String id) {
         return switch (id.toLowerCase()) {
             case "main" -> MenuBuilder.mainDialog;

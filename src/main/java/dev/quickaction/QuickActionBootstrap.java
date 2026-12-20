@@ -42,13 +42,7 @@ public class QuickActionBootstrap implements PluginBootstrap {
 
         // Only store the definitions here. Dialog.create() needs the dialog registry,
         // which does not exist yet during bootstrap; the objects are built in onEnable.
-        MenuBuilder.texturesParts = mb.textures();
-        MenuBuilder.rulesParts = mb.rules();
-        var pg = cfg.getConfigurationSection("pages");
-        if (pg != null) for (String id : pg.getKeys(false)) {
-            MenuBuilder.pageParts.put(id, mb.page("pages." + id));
-        }
-        MenuBuilder.keyParts = mb.menuKey();
+        MenuBuilder.loadParts(mb, cfg);
 
         // Main menu -> registered dialog
         var main = mb.main();

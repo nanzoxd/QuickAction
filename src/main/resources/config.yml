@@ -1,0 +1,409 @@
+# QuickAction config
+# NOTE: the quick-action dialog is registered at server startup,
+# so after editing this file RESTART the server (reload won't apply).
+#
+# ICON FORMATS (put in "icon:"):
+#   head:<base64 texture value>   -> custom head (from minecraft-heads.com "Value")
+#   player:<name>                 -> a player's head
+#   item:<vanilla_item>           -> e.g. item:diamond_sword, item:book
+#   block:<vanilla_block>         -> e.g. block:grass_block
+#   (empty)                       -> no icon
+#
+# BUTTON TYPES:
+#   command   -> runs "value" as the player (no slash needed)
+#   link      -> opens URL in "value"
+#   page      -> opens a text page from 'pages:' (value = page id)
+#   staff     -> opens the staff list (online first, with heads)
+#   rules     -> opens the Rules menu
+#   menukey   -> opens the Menu Key help page
+#   textures  -> opens the texture pack sub-menu (below)
+
+title-style:            # all menu titles, e.g. "Relique SMP"
+  gradient: ["#2b6cff", "#aeeafc", "#2b6cff"]   # dark blue -> light blue -> dark blue
+  bold: true
+  small-caps: true
+
+# Button on the Minecraft PAUSE MENU (Esc) that opens the main menu.
+pause-button:
+  enabled: true
+  text: "Relique"        # shown bold, small caps, same gradient
+
+# Show a page automatically when a player joins (no clicking needed).
+# page: season2 | main | rules | menukey | textures | any id under "pages:"
+join:
+  enabled: true
+  page: season2
+  mode: once             # once = each player sees it one time; always = every join
+  version: 1             # raise this number to show it again to everyone (new update)
+  delay-ticks: 40        # 20 ticks = 1 second after joining
+
+colors:
+  text: "#e5e5e5"        # rule line text
+  plus: "#7dff9a"        # + lines in diff style
+  minus: "#ff7b7b"       # - lines in diff style
+  title: "#78ddfa"       # sky blue
+  subtitle: "#cccccc"    # grey
+  button: "#93e3fb"      # sky blue
+  link: "#ffafaf"        # pink
+  textures: "#aeeafc"    # light sky
+  back: "#e5e5e5"        # light grey
+  close: "#ffbebe"       # soft red
+
+main-menu:
+  title: "Relique SMP"
+  subtitle: "Pick an action"
+  columns: 2
+  button-width: 150
+  buttons:
+    season2:
+      label: "SEASON 2"
+      icon: "item:nether_star"
+      type: page             # opens pages.season2 below
+      value: "season2"
+      color: button
+    rules:
+      label: "Rules"
+      icon: "item:book"
+      type: rules            # opens the Rules menu below
+      color: button
+    kitrules:
+      label: "Kitrules"
+      icon: "item:iron_sword"
+      type: command
+      value: "kitrules"
+      color: button
+    teams:
+      label: "Teams"
+      icon: "item:white_banner"
+      type: command
+      value: "teamtop"
+      color: button
+    teamsettings:
+      label: "Team Settings"
+      icon: "item:comparator"
+      type: command
+      value: "team settings"   # <- change to your team plugin's settings command
+      color: button
+    leaderboard:
+      label: "Leaderboard"
+      icon: "item:gold_ingot"
+      type: command
+      value: "leaderboard"
+      color: button
+    string:
+      label: "String"
+      icon: "item:string"
+      type: command
+      value: "string"
+      color: button
+    # --- add more command buttons by copying a block above ---
+    staff:
+      label: "Staff"
+      icon: "item:diamond_helmet"
+      type: staff            # opens the live staff list (see "staff:" below)
+      color: button
+    discord:
+      label: "Discord"
+      icon: "head:eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvYWJjIn19fQ=="
+      type: link
+      value: "https://discord.gg/yourinvite"
+      color: link
+    website:
+      label: "Website"
+      icon: "item:compass"
+      type: link
+      value: "https://yourserver.com"
+      color: link
+    menukey:
+      label: "Menu Key"
+      icon: "item:tripwire_hook"
+      type: menukey          # opens the key help page below
+      color: back
+    texturepack:
+      label: "Texture Packs"
+      icon: "item:painting"
+      type: textures
+      color: textures
+
+# Every entry here becomes a button in the Texture Pack menu.
+texturepacks:
+  title: "Texture Packs"
+  subtitle: "Click a pack to open its download link"
+  columns: 1
+  button-width: 200
+  packs:
+    pack1:
+      label: "Main Pack"
+      icon: "item:painting"
+      url: "https://example.com/pack1.zip"
+    pack2:
+      label: "PvP Pack"
+      icon: "item:diamond_sword"
+      url: "https://example.com/pack2.zip"
+    # add as many as you want:
+    # pack3:
+    #   label: "My Pack"
+    #   icon: "head:BASE64"
+    #   url: "https://..."
+
+# RULES MENU: each topic = its own text box + its own colour.
+# style: bullets (circle) or numbered (1. 2. 3.)
+# In "lines", start a line with ## to make a coloured sub-heading.
+rules:
+  title: "Relique SMP"
+  subtitle: "Official Rules - read carefully before playing."
+  width: 320
+  topics:
+    t1:
+      title: "General Conduct"
+      icon: "item:white_wool"
+      color: "#78ddfa"
+      style: numbered
+      lines:
+        - "Respect all members. Harassment, hate speech, discrimination and targeted insults are not tolerated."
+        - "No spam or advertising. This includes unnecessary pings and message flooding."
+        - "Keep the server SFW. NSFW content, links, usernames and profile pictures are forbidden."
+        - "Use the appropriate channels."
+        - "No exploiting or cheating. Report glitches and bugs to staff."
+        - "Respect staff decisions. Punishments can be appealed through the support system."
+    t2:
+      title: "Combat & PvP"
+      icon: "item:iron_sword"
+      color: "#ffafaf"
+      style: bullets
+      lines:
+        - "Combat, vision and chase logging are prohibited."
+        - "Elytra may not be used during combat or vision."
+        - "Combat timer: 60 seconds."
+        - "##Banned During Combat"
+        - "End Crystals"
+        - "Respawn Anchors"
+        - "Bed bombing"
+        - "##TNT Minecarts"
+        - "Allowed for PvP and traps."
+        - "Maximum damage: 3.5 hearts."
+    t3:
+      title: "Cheats & Exploits"
+      icon: "item:barrier"
+      color: "#93e3fb"
+      style: bullets
+      lines:
+        - "Hacked clients and cheating software."
+        - "Duplication glitches and item duping."
+        - "Seed-cracking tools."
+        - "World maps and unfair mapping tools."
+        - "Minimap modifications."
+        - "Freecam and FriendGuard."
+        - "Replay Mod may be used to record evidence but never to gain an unfair advantage."
+    t4:
+      title: "World & Gameplay"
+      icon: "item:grass_block"
+      color: "#ffbebe"
+      style: bullets
+      lines:
+        - "The End remains closed until the official End War."
+        - "Do not interfere with ongoing staff investigations."
+        - "Abusing loopholes or unintended mechanics is forbidden."
+        - "Staff-imposed gameplay restrictions must be followed."
+    t5:
+      title: "Player Protection"
+      icon: "item:shield"
+      color: "#aeeafc"
+      style: bullets
+      lines:
+        - "New players receive 30 minutes of protection."
+        - "Farming or repeatedly targeting naked players near spawn is prohibited."
+        - "##Naked Player Protection"
+        - "No killing naked players within a 200x200 area around spawn."
+        - "##Exceptions"
+        - "If a naked player attacks you, you may kill them."
+        - "If a naked player steals your items, you may defend yourself and kill them."
+    t6:
+      title: "Teams & Alliances"
+      icon: "item:white_banner"
+      color: "#ffd3d3"
+      style: bullets
+      lines:
+        - "Maximum team size: 12 players."
+        - "Every team must be officially registered."
+        - "Allied teams are not permitted."
+        - "Permanent alliances are strictly prohibited."
+    t7:
+      title: "Temporary Alliances"
+      icon: "item:mace"
+      color: "#a0e7fb"
+      style: bullets
+      lines:
+        - "Permitted only against exceptionally powerful players, such as a mace user."
+        - "Only to eliminate an overpowered threat."
+        - "Must end immediately once the threat is gone."
+        - "No base sharing with temporary allies."
+        - "No permanent cooperation or team arrangements."
+        - "Cannot be used to bypass the team size limit."
+    t8:
+      title: "Targeting & Fairness"
+      icon: "item:target"
+      color: "#ffe2e2"
+      style: bullets
+      lines:
+        - "Targeting a powerful player first during public fights, including spawn fights, is allowed for balancing."
+        - "Use reasonable judgment and keep gameplay fair."
+    t9:
+      title: "Enforcement"
+      icon: "item:netherite_axe"
+      color: "#85e0fa"
+      style: bullets
+      lines:
+        - "Abusing temporary alliances may result in punishment."
+        - "Replay or recording evidence is required for alliance reports."
+        - "Staff may investigate suspicious team coordination."
+    t10:
+      title: "Accounts & IOUs"
+      icon: "item:emerald"
+      color: "#ffafaf"
+      style: bullets
+      lines:
+        - "Physical evidence is mandatory for all IOU claims."
+        - "Verbal agreements without proof are invalid."
+        - "IOUs involving allies or temporary teammates are invalid."
+    t11:
+      title: "Evidence Requirements"
+      icon: "item:spyglass"
+      color: "#cccccc"
+      style: bullets
+      lines:
+        - "Replay Mod and Flashback are valid for combat, vision and chase logging and similar violations."
+        - "They are not valid as standalone hacking proof due to recording delays."
+    t12:
+      title: "Reports & Punishments"
+      icon: "item:writable_book"
+      color: "#78ddfa"
+      style: numbered
+      lines:
+        - "Report violations directly to Staff or an Admin."
+        - "Submit valid evidence wherever required."
+        - "The reporting player may choose a punishment from the options provided by the Owner."
+        - "Staff may request additional evidence before deciding."
+    t13:
+      title: "Appeals"
+      icon: "item:paper"
+      color: "#ffbebe"
+      style: bullets
+      lines:
+        - "Believe a punishment was unfair? Open a ticket in the support channel. Staff will review your case and decide after investigation."
+    t14:
+      title: "Naked Killing Rules"
+      icon: "item:leather_chestplate"
+      color: "#aeeafc"
+      style: numbered
+      lines:
+        - "If you are killed while naked, you will not get your items back."
+        - "This should not happen normally. You spawn in a random place, and if you die, you spawn randomly again."
+        - "Do not stand near fights or crowds for no reason. If you do and die, no items back."
+        - "Do not walk around spawn for no reason. If you do and die, no refund."
+        - "You have team homes and warps. If you still die at spawn, no refund."
+        - "You get a refund ONLY if you were killed naked right after a random spawn."
+
+# MENU KEY help page (lines support MiniMessage tags like <gold>, <#78ddfa>, <bold>)
+menu-key:
+  title: "Menu Key"
+  width: 320
+  lines:
+    - "<#e5e5e5>This menu opens with <gold>G</gold> (as on its button). To use another key:"
+    - ""
+    - "<#78ddfa>Esc <#cccccc>></#cccccc> Options... <#cccccc>></#cccccc> Controls... <#cccccc>></#cccccc> Key Binds..."
+    - ""
+    - "<#e5e5e5>then <#aeeafc>Quick Actions</#aeeafc> (in Miscellaneous): click it and press the key you want."
+    - ""
+    - "<#ffafaf>A key shown in red is used by another control too."
+
+# EXTRA PAGES. Add more under "pages:" and point a button at them with
+# type: page / value: <id>. style: diff = green "+" lines and red "-" lines.
+pages:
+  season2:
+    title: "Season 2"
+    subtitle: "NEW SEASON - MAJOR CHANGES"
+    width: 320
+    topics:
+      t1:
+        title: "New Features"
+        icon: "item:nether_star"
+        color: "#78ddfa"
+        style: diff
+        lines:
+          - "+ Random spawn on join or death (stops spawn killing)"
+          - "+ Better terrain, bigger structures, better loot"
+          - "+ Faster Ghasts (summonable)"
+          - "+ Faster horses with swimming"
+          - "+ Events every 2 hours - Shieldless, Miner Haven, Locator Bar, plus good and dangerous events"
+          - "+ Daily mini-games - Chat Games, Colour Finder"
+          - "+ 56 slot Enderchest"
+          - "+ Better kits with custom items"
+          - "+ Golden Heads"
+          - "+ 2 homes per team"
+      t2:
+        title: "Custom Tools"
+        icon: "item:netherite_pickaxe"
+        color: "#aeeafc"
+        style: diff
+        lines:
+          - "+ Lumberjack Axe - Fells whole trees"
+          - "+ 3x3 Pickaxe - Mines a 3x3 area"
+          - "+ Smelter Pickaxe - Auto-smelts mined ores"
+          - "+ All custom tools are craftable"
+      t3:
+        title: "Fixed From Last Season"
+        icon: "item:anvil"
+        color: "#93e3fb"
+        style: diff
+        lines:
+          - "+ Visible bold team name tag"
+          - "+ Cleaner chat"
+          - "+ Recipes now show in the crafting table"
+          - "+ Tablist fixed - cleaner layout, correct player info"
+          - "+ Mob AI fixed - mobs now move, target and attack properly"
+          - "+ Mob rendering fixed - no more invisible or glitched mobs"
+          - "+ Trial spawners fixed"
+      t4:
+        title: "Removed / Limited"
+        icon: "item:barrier"
+        color: "#ffafaf"
+        style: diff
+        lines:
+          - "- No fixed spawn and no /spawn"
+          - "- No Team E-Chests"
+          - "- No Team Warps"
+          - "- No river/ocean water fights"
+
+# STAFF LIST (button type: staff, or /quickaction staff)
+# mode: groups     -> staff = members of the LuckPerms groups below (AUTOMATIC, even offline)
+# mode: permission -> staff = anyone with the "permission" of a rank
+# Ranks are listed top to bottom. Add more ranks by copying a block.
+staff:
+  mode: groups
+  title: "Staff"
+  width: 320
+  show-offline: true            # also list offline staff (needs LuckPerms)
+  max-offline: 15
+  # Playtime from ReliqueSmpStats via PlaceholderAPI. Empty = read the Minecraft stats file.
+  playtime-placeholder: "%relique_playtime%"
+  ranks:
+    admin:
+      label: "Admin"
+      color: "#ff7b7b"
+      group: "admin"
+      permission: "quickaction.staff.admin"
+      weight: 100
+    mod:
+      label: "Mod"
+      color: "#78ddfa"
+      group: "mod"
+      permission: "quickaction.staff.mod"
+      weight: 50
+
+# COMMANDS (need permission quickaction.staff.manage, ops have it):
+#   /quickaction staff add <group>            use an EXISTING LuckPerms group as a staff rank, e.g. /qm staff add admin
+#   /quickaction staff remove <group>         stop showing a group
+#   /quickaction staff setup                  create the admin/mod groups + permissions in LuckPerms
+#   /quickaction staff add <player> <rank>    e.g. /qm staff add Steve admin
+#   /quickaction staff remove <player> <rank>
